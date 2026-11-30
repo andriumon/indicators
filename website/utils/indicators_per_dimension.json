@@ -2,12 +2,14 @@
   "fairness": [
     "archived_in_scholarly_repository",
     "archived_in_software_heritage",
+    "code_documentation_coverage_ok",
     "codemeta_completeness",
     "descriptive_metadata",
     "has_no_linting_issues",
     "has_releases",
     "listed_in_registry",
     "metadata_is_up_to_date",
+    "passed_tests_ok",
     "persistent_and_unique_identifier",
     "requirements_specified",
     "software_has_citation",
@@ -15,17 +17,20 @@
     "software_has_license",
     "software_has_license_for_file_types",
     "software_has_tests",
+    "software_is_containerized",
     "uses_tool_for_warnings_and_mistakes",
     "version_control_use",
     "versioning_standards_use"
   ],
   "maintainability": [
+    "code_churn_ok",
+    "code_documentation_coverage_ok",
     "code_duplication_ok",
     "code_smells_ok",
     "coupling_between_objects_ok",
     "cyclomatic_complexity_ok",
     "has_active_communication_channels",
-    "has_ci-tests",
+    "has_ci_tests",
     "has_no_linting_issues",
     "has_releases",
     "internal_cohesion_ok",
@@ -35,10 +40,13 @@
     "project_is_active",
     "repository_workflows",
     "requirements_specified",
+    "support_issue_tracking",
     "uses_tool_for_warnings_and_mistakes"
   ],
   "sustainability": [
-    "dependency_management"
+    "dependency_management",
+    "has_contribution_guidelines",
+    "software_test_coverage"
   ],
   "security": [
     "dependency_management",
@@ -53,6 +61,7 @@
   "functional_suitability": [
     "functional_correctness",
     "human_code_review_requirement",
+    "passed_tests_ok",
     "software_test_coverage"
   ],
   "community": [
@@ -67,9 +76,6 @@
     "has_contribution_guidelines",
     "response_timeframe_ok"
   ],
-  "sustaintability": [
-    "has_contribution_guidelines"
-  ],
   "flexibility": [
     "has_published_package",
     "requirements_specified"
@@ -81,8 +87,8 @@
     "software_has_tests",
     "software_test_coverage"
   ],
-  "maintainability ": [
-    "support_issue_tracking"
+  "susatinability": [
+    "software_is_containerized"
   ],
   "safety": [
     "uses_fuzzing"

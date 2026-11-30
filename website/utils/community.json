@@ -51,10 +51,17 @@
     },
     "has_ci-tests": {},
     "has_no_linting_issues": {},
-    "has_published_package": {},
+    "has_published_package": {
+        "ossr": {
+            "url": "https://escape-ossr.gitlab.io/ossr-pages/contribute/onboarding/"
+        }
+    },
     "has_releases": {
         "cessda": {
             "url": "https://docs.tech.cessda.eu/software/releases.html"
+        },
+        "ossr":{
+            "url": "https://escape-ossr.gitlab.io/ossr-pages/contribute/onboarding/"
         }
     },
     "human_code_review_requirement": {},
@@ -217,7 +224,11 @@
             "url": "https://ieeexplore.ieee.org/document/11216562"
         }
     },
-    "software_is_containerized": {},
+    "software_is_containerized": {
+        "ossr":{
+            "url": "https://escape-ossr.gitlab.io/ossr-pages/contribute/onboarding/"
+        }
+    },
     "has_active_communication_channels": {
         "hsf": {
             "url": "https://hepsoftwarefoundation.org/projects/guidelines.html"
