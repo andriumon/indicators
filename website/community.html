@@ -13,19 +13,17 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="icon" type="image/png" href="/website/images/everse_icon.png">
     <script src="js/modernizr-2.6.2.min.js"></script>
-    <!--[if lt IE 9]>
-    <script src="js/respond.min.js"></script>
-    <![endif]-->
 
     <style>
-        table {
+        #json-table {
             width: 100%;
             border-collapse: separate;
             border-spacing: 0;
             margin-top: 15px;
             table-layout: fixed;
         }
-        th, td {
+        #json-table th,
+        #json-table td {
             border: 1px solid #ddd;
             padding: 4px 18px;
             text-align: left;
@@ -33,13 +31,44 @@
             font-size: 12px;
             word-break: break-word;
         }
-        th {
+        #json-table th {
             background-color: #1E90FF;
             color: white;
-            font-size: 13px;
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
         }
-        tr:nth-child(even) {
+        #json-table tr:nth-child(even) {
             background-color: #f2f2f2;
+        }
+
+        #mapping-legend {
+            max-width: 520px;
+            margin: 0 auto 20px auto;
+            border: 1px solid #1E90FF;
+            padding: 12px 16px 14px 16px;
+            font-size: 13px;
+            background-color: #f9f9f9;
+        }
+        #mapping-legend .legend-title {
+            background-color: #1E90FF;
+            color: #ffffff;
+            font-weight: 600;
+            padding: 8px 12px;
+            border-bottom: 1px solid #1E90FF;
+            margin-bottom: 10px;
+        }
+        #mapping-legend ul {
+            margin: 0;
+            padding-left: 18px;
+        }
+        #mapping-legend li {
+            margin-bottom: 6px;
+            color: #333;
+        }
+        .legend-term {
+            font-weight: bold;
+            color: #1E90FF;
         }
 
         #search-wrapper {
@@ -100,13 +129,12 @@
             min-height: 300px;
             background: rgba(255, 255, 255, 0.9);
             z-index: 999;
-            display: flex;
+            display: none;
             flex-direction: column;
             justify-content: center;
             align-items: center;
             font-size: 18px;
             color: #333;
-            display: none;
         }
 
         .spinner {
@@ -122,12 +150,6 @@
         @keyframes spin {
             0% { transform: rotate(0deg); }
             100% { transform: rotate(360deg); }
-        }
-
-        #json-table th {
-            text-align: center;
-            font-size: 16px;
-            font-weight: bold;
         }
     </style>
 </head>
@@ -173,6 +195,13 @@
                 </div>
             </div>
 
+            <div id="mapping-legend">
+                <div class="legend-section">
+                    <div class="legend-title">Number of indicators mapped to each community</div>
+                    <ul id="community-legend-list"></ul>
+                </div>
+            </div>
+
             <div id="search-wrapper">
                 <input type="text" id="search-input" class="form-control" placeholder="Search in table...">
                 <button id="clear-search" title="Clear search">✕</button>
@@ -185,13 +214,13 @@
 
             <table id="json-table">
                 <colgroup>
-                    <col style="width: 28%;"> <!-- Name -->
-                    <col style="width: 24%;"> <!-- Elixir -->
-                    <col style="width: 24%;"> <!-- ENVRI -->
-                    <col style="width: 24%;"> <!-- CESSDA -->
-                    <col style="width: 24%;"> <!-- SKAO -->
-                    <col style="width: 24%;"> <!-- OSSR -->
-                    <col style="width: 24%;"> <!-- HSF -->
+                    <col style="width: 28%;">
+                    <col style="width: 12%;">
+                    <col style="width: 12%;">
+                    <col style="width: 12%;">
+                    <col style="width: 12%;">
+                    <col style="width: 12%;">
+                    <col style="width: 12%;">
                 </colgroup>
                 <thead>
                     <tr>
@@ -213,22 +242,91 @@
         let allData = [];
         let communityData = {};
 
+        const COMMUNITIES = [
+            { key: "elixir", label: "Elixir" },
+            { key: "envri",  label: "ENVRI" },
+            { key: "cessda", label: "CESSDA" },
+            { key: "skao",   label: "SKAO" },
+            { key: "ossr",   label: "OSSR" },
+            { key: "hsf",    label: "HSF" }
+        ];
+
+        function hasCommunityEntry(value) {
+            if (value === null || value === undefined) return false;
+            if (Array.isArray(value)) return value.length > 0;
+            if (typeof value === "object") return Object.keys(value).length > 0;
+            return String(value).trim().length > 0;
+        }
+
+        function countIndicatorsByCommunity(commData) {
+            const counts = {};
+            COMMUNITIES.forEach(c => { counts[c.key] = 0; });
+
+            if (!commData || typeof commData !== "object") return counts;
+
+            for (const [, indicatorObj] of Object.entries(commData)) {
+                if (!indicatorObj || typeof indicatorObj !== "object") continue;
+
+                COMMUNITIES.forEach(c => {
+                    if (Object.prototype.hasOwnProperty.call(indicatorObj, c.key)) {
+                        if (hasCommunityEntry(indicatorObj[c.key])) {
+                            counts[c.key] += 1;
+                        }
+                    }
+                });
+            }
+
+            return counts;
+        }
+
+        function renderCommunitySummaryList(commData) {
+            const ul = document.getElementById("community-legend-list");
+            ul.innerHTML = "";
+
+            const counts = countIndicatorsByCommunity(commData);
+
+            COMMUNITIES.forEach(comm => {
+                const li = document.createElement("li");
+
+                const termSpan = document.createElement("span");
+                termSpan.className = "legend-term";
+                termSpan.textContent = comm.label;
+
+                li.appendChild(termSpan);
+                li.appendChild(document.createTextNode(`: ${counts[comm.key] ?? 0}`));
+                ul.appendChild(li);
+            });
+        }
+
+        async function loadCommunityJSON(directory) {
+            const url = `${directory}/utils/community.json`;
+            const res = await fetch(url);
+            if (!res.ok) {
+                throw new Error(`No se pudo cargar ${url} (HTTP ${res.status})`);
+            }
+            return await res.json();
+        }
+
         async function fetchJSONFiles(directory) {
             const overlay = document.getElementById("table-loading-overlay");
             overlay.style.display = "flex";
 
             try {
-                const response = await fetch(`${directory}/../api/indicators.json`);
-                const apiData = await response.json();
-                
-                const communityResponse = await fetch(`${directory}/utils/community.json`);
-                communityData = await communityResponse.json();
+                const [apiRes, commJson] = await Promise.all([
+                    fetch(`${directory}/../api/indicators.json`),
+                    loadCommunityJSON(directory)
+                ]);
+
+                const apiData = await apiRes.json();
+                communityData = commJson;
+
+                renderCommunitySummaryList(communityData);
 
                 allData = apiData.indicators || [];
                 updateTable(allData);
                 handleHashNavigation();
             } catch (error) {
-                console.error("Error loading indicators from API:", error);
+                console.error("Error loading data:", error);
             } finally {
                 overlay.style.display = "none";
             }
@@ -249,7 +347,7 @@
             let hasContent = false;
 
             entries.forEach((entry, index) => {
-                if (entry.url) {
+                if (entry && entry.url) {
                     hasContent = true;
 
                     const link = document.createElement("a");
@@ -323,16 +421,11 @@
                 }
 
                 row.appendChild(nameCell);
-                row.appendChild(createCommunityCell(rowId, "elixir"));
-                row.appendChild(createCommunityCell(rowId, "envri"));
-                row.appendChild(createCommunityCell(rowId, "cessda"));
-                row.appendChild(createCommunityCell(rowId, "skao"));
-                row.appendChild(createCommunityCell(rowId, "ossr"));
-                row.appendChild(createCommunityCell(rowId, "hsf"));
+                COMMUNITIES.forEach(c => row.appendChild(createCommunityCell(rowId, c.key)));
 
                 tableBody.appendChild(row);
             });
-}
+        }
 
         function matchesQualityDimension(item, query) {
             if (!item.qualityDimension) return false;
@@ -427,8 +520,6 @@
             fetchJSONFiles('.');
         });
     </script>
-
-
 
     <div class="row copyright">
         <div class="col-md-12 text-center">
